@@ -19,6 +19,7 @@ export default function HymnDetail() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [availableSources, setAvailableSources] = useState<number[]>([]);
+  const [isCheckingSources, setIsCheckingSources] = useState(true);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const formattedNumber = hymnNumber.toString().padStart(3, '0');
@@ -40,37 +41,39 @@ export default function HymnDetail() {
   // Check audio availability for each source
   useEffect(() => {
     if (hymn) {
+      setIsCheckingSources(true);
       const checkSources = async () => {
         const available: number[] = [];
         
-        // Try HEAD request first, if it fails due to CORS, we might still want to show the source
-        // as a "likely" source, or just show it if it's a known pattern.
-        // For DigitalOcean Spaces, CORS often blocks HEAD requests from different origins.
-        
-        for (let i = 0; i < audioSources.length; i++) {
+        // Use Promise.all to check all sources in parallel for speed
+        const results = await Promise.all(audioSources.map(async (source, i) => {
           try {
-            const response = await fetch(audioSources[i].url, { 
+            const response = await fetch(source.url, { 
               method: 'HEAD',
               mode: 'cors',
               cache: 'no-cache'
             });
-            if (response.ok) {
-              available.push(i);
-            }
+            if (response.ok) return i;
           } catch (e) {
-            console.warn(`HEAD check failed for ${audioSources[i].name}, assuming available if pattern matches:`, e);
-            // If it's harpacrista.org, we know the pattern is very reliable, so we'll include it
-            // even if HEAD fails (likely CORS).
-            if (audioSources[i].reference === "harpacrista.org") {
-              available.push(i);
-            }
+            console.warn(`HEAD check failed for ${source.name}:`, e);
+            // Known reliable pattern for harpacrista.org, fallback if HEAD fails (likely CORS)
+            if (source.reference === "harpacrista.org") return i;
           }
-        }
+          return null;
+        }));
+
+        results.forEach(res => {
+          if (res !== null) available.push(res);
+        });
         
         setAvailableSources(available);
-        if (available.length > 0 && !available.includes(audioSource)) {
-          setAudioSource(available[0]);
+        if (available.length > 0) {
+          // Only reset audioSource if current one is not available
+          if (!available.includes(audioSource)) {
+            setAudioSource(available[0]);
+          }
         }
+        setIsCheckingSources(false);
       };
       checkSources();
     }
@@ -236,7 +239,12 @@ export default function HymnDetail() {
           </h1>
 
           {/* Audio Player */}
-          {availableSources.length > 0 ? (
+          {isCheckingSources ? (
+            <div className="max-w-md mx-auto bg-card border border-border rounded-2xl p-4 shadow-sm flex items-center justify-center py-8">
+              <Loader2 className="w-5 h-5 text-primary animate-spin mr-2" />
+              <span className="text-xs text-muted-foreground font-medium">Buscando versões do hino...</span>
+            </div>
+          ) : availableSources.length > 0 ? (
             <div className="max-w-md mx-auto bg-card border border-border rounded-2xl p-4 shadow-sm">
               <audio 
                 ref={audioRef}
