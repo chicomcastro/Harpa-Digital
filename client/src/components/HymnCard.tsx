@@ -10,7 +10,7 @@ interface HymnCardProps {
 
 export function HymnCard({ hymn, index = 0 }: HymnCardProps) {
   return (
-    <Link href={`/hymn/${hymn.number}`}>
+    <Link href={`/hino/${hymn.number}`}>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
