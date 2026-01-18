@@ -1,10 +1,11 @@
 import { useParams, Link } from "wouter";
 import { useHymn } from "@/hooks/use-hymns";
 import { Navigation } from "@/components/Navigation";
-import { Loader2, ArrowLeft, ArrowRight, Copy, Check, Type, Play, Pause, Volume2, Settings2 } from "lucide-react";
+import { Loader2, ArrowLeft, ArrowRight, Copy, Check, Type, Play, Pause, Volume2, ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
+import * as Popover from "@radix-ui/react-popover";
 
 export default function HymnDetail() {
   const { number } = useParams();
@@ -21,8 +22,16 @@ export default function HymnDetail() {
 
   const formattedNumber = hymnNumber.toString().padStart(3, '0');
   const audioSources = [
-    { name: "Harpa Online", url: `https://aharpacristaonline.com.br/audio/${formattedNumber}-${hymn?.title?.toLowerCase()?.normalize("NFD")?.replace(/[\u0300-\u036f]/g, "")?.replace(/\s+/g, '-')}.mp3` },
-    { name: "Digital Ocean", url: `https://harpa.nyc3.digitaloceanspaces.com/${formattedNumber}.mp3` }
+    { 
+      name: "Harpa Online", 
+      url: `https://aharpacristaonline.com.br/audio/${formattedNumber}-${hymn?.title?.toLowerCase()?.normalize("NFD")?.replace(/[\u0300-\u036f]/g, "")?.replace(/\s+/g, '-')}.mp3`,
+      reference: "aharpacristaonline.com.br"
+    },
+    { 
+      name: "Harpacrista.org", 
+      url: `https://harpa.nyc3.digitaloceanspaces.com/${formattedNumber}.mp3`,
+      reference: "harpacrista.org"
+    }
   ];
 
   useEffect(() => {
@@ -94,12 +103,6 @@ export default function HymnDetail() {
     md: "text-lg md:text-xl",
     lg: "text-xl md:text-2xl"
   };
-
-  useEffect(() => {
-    if (hymn) {
-      document.title = `${hymn.number}. ${hymn.title} - Harpa Cristã`;
-    }
-  }, [hymn]);
 
   if (isLoading) {
     return (
@@ -239,28 +242,45 @@ export default function HymnDetail() {
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Volume2 className="w-4 h-4" />
-                <span>Tocando de: <strong>{audioSources[audioSource].name}</strong></span>
+                <span>Tocando de: <strong>{audioSources[audioSource].reference}</strong></span>
               </div>
               
-              <div className="flex gap-2">
-                {audioSources.map((source, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      setAudioSource(idx);
-                      setIsPlaying(false);
-                    }}
-                    className={clsx(
-                      "px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider transition-colors",
-                      audioSource === idx 
-                        ? "bg-primary/10 text-primary" 
-                        : "text-muted-foreground hover:bg-muted"
-                    )}
-                  >
-                    V{idx + 1}
+              <Popover.Root>
+                <Popover.Trigger asChild>
+                  <button className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted transition-colors">
+                    Outras Versões <ChevronDown className="w-3 h-3" />
                   </button>
-                ))}
-              </div>
+                </Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Content 
+                    className="z-[1000] w-48 bg-card border border-border p-2 rounded-xl shadow-xl animate-in fade-in zoom-in-95 duration-200"
+                    sideOffset={5}
+                  >
+                    <div className="space-y-1">
+                      {audioSources.map((source, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => {
+                            setAudioSource(idx);
+                            setIsPlaying(false);
+                          }}
+                          className={clsx(
+                            "w-full text-left px-3 py-2 rounded-lg text-xs transition-colors",
+                            audioSource === idx 
+                              ? "bg-primary/10 text-primary font-bold" 
+                              : "text-muted-foreground hover:bg-muted"
+                          )}
+                        >
+                          <div className="flex flex-col">
+                            <span>Versão {idx + 1}</span>
+                            <span className="text-[10px] opacity-70 font-normal">{source.name}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </Popover.Content>
+                </Popover.Portal>
+              </Popover.Root>
             </div>
           </div>
         </div>
