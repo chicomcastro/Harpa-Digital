@@ -11,12 +11,13 @@ export default function Home() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchTerm.trim()) {
-      const num = parseInt(searchTerm.trim());
+    const query = searchTerm.trim();
+    if (query) {
+      const num = parseInt(query);
       if (!isNaN(num) && num > 0 && num <= 640) {
         setLocation(`/hino/${num}`);
       } else {
-        setLocation(`/hinos?q=${encodeURIComponent(searchTerm)}`);
+        setLocation(`/hinos?q=${encodeURIComponent(query)}`);
       }
     }
   };

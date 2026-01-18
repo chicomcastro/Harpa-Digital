@@ -31,6 +31,15 @@ export function SearchInput({ value, onChange, placeholder = "Buscar...", classN
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const form = e.currentTarget.closest('form');
+            if (form) {
+              form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+            }
+          }
+        }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
       />
