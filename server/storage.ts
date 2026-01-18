@@ -31,13 +31,11 @@ export class DatabaseStorage implements IStorage {
     let whereClause = undefined;
     if (search) {
       const searchLower = `%${search.toLowerCase()}%`;
-      // Search in number (cast to text), title, chorus, and verse content
-      // Note: searching deep in JSONB verses might be slow without specific indexing, 
-      // but for <1000 records it is instantaneous.
-      // We'll search title and content mainly.
+      const searchNum = parseInt(search);
+      
       whereClause = or(
         like(hymns.title, searchLower),
-        like(sql`CAST(${hymns.number} AS TEXT)`, searchLower),
+        !isNaN(searchNum) ? eq(hymns.number, searchNum) : undefined,
         like(hymns.chorus, searchLower),
         // Simple text search on the JSON string representation for verses
         sql`${hymns.verses}::text ILIKE ${searchLower}` 
