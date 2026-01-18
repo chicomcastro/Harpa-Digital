@@ -18,6 +18,7 @@ export default function HymnDetail() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [availableSources, setAvailableSources] = useState<number[]>([]);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const formattedNumber = hymnNumber.toString().padStart(3, '0');
@@ -25,14 +26,40 @@ export default function HymnDetail() {
     { 
       name: "Harpa Online", 
       url: `https://aharpacristaonline.com.br/audio/${formattedNumber}-${hymn?.title?.toLowerCase()?.normalize("NFD")?.replace(/[\u0300-\u036f]/g, "")?.replace(/\s+/g, '-')}.mp3`,
-      reference: "aharpacristaonline.com.br"
+      reference: "aharpacristaonline.com.br",
+      link: "https://aharpacristaonline.com.br/"
     },
     { 
       name: "Harpacrista.org", 
       url: `https://harpa.nyc3.digitaloceanspaces.com/${formattedNumber}.mp3`,
-      reference: "harpacrista.org"
+      reference: "harpacrista.org",
+      link: "https://harpacrista.org/"
     }
   ];
+
+  // Check audio availability for each source
+  useEffect(() => {
+    if (hymn) {
+      const checkSources = async () => {
+        const available: number[] = [];
+        for (let i = 0; i < audioSources.length; i++) {
+          try {
+            const response = await fetch(audioSources[i].url, { method: 'HEAD' });
+            if (response.ok) {
+              available.push(i);
+            }
+          } catch (e) {
+            // Source not available
+          }
+        }
+        setAvailableSources(available);
+        if (available.length > 0 && !available.includes(audioSource)) {
+          setAudioSource(available[0]);
+        }
+      };
+      checkSources();
+    }
+  }, [hymn]);
 
   useEffect(() => {
     if (hymn) {
@@ -66,11 +93,7 @@ export default function HymnDetail() {
   };
 
   const handleAudioError = () => {
-    if (audioSource === 0) {
-      setAudioSource(1);
-    } else {
-      setIsPlaying(false);
-    }
+    setIsPlaying(false);
   };
 
   const formatTime = (time: number) => {
@@ -242,14 +265,16 @@ export default function HymnDetail() {
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Volume2 className="w-4 h-4" />
-                <span>Tocando de: <strong>{audioSources[audioSource].reference}</strong></span>
+                <span>Fonte: <strong><a href={audioSources[audioSource].link} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors underline decoration-dotted">{audioSources[audioSource].reference}</a></strong></span>
               </div>
               
               <Popover.Root>
                 <Popover.Trigger asChild>
-                  <button className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted transition-colors">
-                    Outras Versões <ChevronDown className="w-3 h-3" />
-                  </button>
+                  {availableSources.length > 1 ? (
+                    <button className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted transition-colors">
+                      Outras Versões <ChevronDown className="w-3 h-3" />
+                    </button>
+                  ) : <div />}
                 </Popover.Trigger>
                 <Popover.Portal>
                   <Popover.Content 
@@ -257,7 +282,7 @@ export default function HymnDetail() {
                     sideOffset={5}
                   >
                     <div className="space-y-1">
-                      {audioSources.map((source, idx) => (
+                      {availableSources.map((idx) => (
                         <button
                           key={idx}
                           onClick={() => {
@@ -273,7 +298,7 @@ export default function HymnDetail() {
                         >
                           <div className="flex flex-col">
                             <span>Versão {idx + 1}</span>
-                            <span className="text-[10px] opacity-70 font-normal">{source.name}</span>
+                            <span className="text-[10px] opacity-70 font-normal">{audioSources[idx].name}</span>
                           </div>
                         </button>
                       ))}
