@@ -83,8 +83,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
+        serif: ["'Libre Baskerville'", "serif", "var(--font-serif)"],
+        sans: ["'Inter'", "sans-serif", "var(--font-sans)"],
+        display: ["'Playfair Display'", "serif"],
         mono: ["var(--font-mono)"],
       },
       keyframes: {

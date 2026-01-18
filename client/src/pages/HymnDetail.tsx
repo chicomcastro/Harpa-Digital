@@ -1,0 +1,190 @@
+import { useParams, Link } from "wouter";
+import { useHymn } from "@/hooks/use-hymns";
+import { Navigation } from "@/components/Navigation";
+import { Loader2, ArrowLeft, Copy, Check, Type } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { clsx } from "clsx";
+
+export default function HymnDetail() {
+  const { number } = useParams();
+  const hymnNumber = number ? parseInt(number) : 0;
+  const { data: hymn, isLoading, isError } = useHymn(hymnNumber);
+  
+  const [copied, setCopied] = useState(false);
+  const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
+
+  const handleCopy = () => {
+    if (!hymn) return;
+    
+    // Format lyrics for clipboard
+    const verses = hymn.verses as Record<string, string>;
+    let text = `${hymn.number}. ${hymn.title}\n\n`;
+    
+    Object.entries(verses).forEach(([key, verse]) => {
+      text += `${verse.replace(/<br\s*\/?>/gi, '\n')}\n\n`;
+      if (key === "1" && hymn.chorus) {
+        text += `[Coro]\n${hymn.chorus.replace(/<br\s*\/?>/gi, '\n')}\n\n`;
+      }
+    });
+
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const textSizeClasses = {
+    sm: "text-base",
+    md: "text-lg md:text-xl",
+    lg: "text-xl md:text-2xl"
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navigation />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 text-primary animate-spin" />
+        </div>
+      </div>
+    );
+  }
+
+  if (isError || !hymn) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navigation />
+        <div className="flex-1 flex flex-col items-center justify-center p-4">
+          <h2 className="text-2xl font-bold mb-2">Hino não encontrado</h2>
+          <p className="text-muted-foreground mb-6">O número {number} não corresponde a um hino registrado.</p>
+          <Link href="/hymns">
+            <span className="text-primary hover:underline cursor-pointer">Voltar para a lista</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const verses = hymn.verses as Record<string, string>;
+  const verseKeys = Object.keys(verses).sort((a, b) => parseInt(a) - parseInt(b));
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navigation />
+      
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-3xl">
+        {/* Header Navigation */}
+        <div className="flex items-center justify-between mb-8">
+          <Link href="/hymns">
+            <button className="flex items-center text-muted-foreground hover:text-foreground transition-colors group">
+              <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
+              Voltar
+            </button>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <div className="relative group">
+              <button 
+                onClick={() => setFontSize(s => s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm')}
+                className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                title="Ajustar tamanho da fonte"
+              >
+                <Type className="w-5 h-5" />
+              </button>
+            </div>
+            
+            <button 
+              onClick={handleCopy}
+              className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors relative"
+              title="Copiar letra"
+            >
+              <AnimatePresence mode='wait'>
+                {copied ? (
+                  <motion.div
+                    key="check"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                  >
+                    <Check className="w-5 h-5 text-green-500" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="copy"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                  >
+                    <Copy className="w-5 h-5" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </button>
+          </div>
+        </div>
+
+        {/* Hymn Header */}
+        <div className="text-center mb-12 border-b border-border/50 pb-8">
+          <span className="inline-block px-3 py-1 bg-primary/10 text-primary font-mono font-bold rounded-lg mb-4">
+            Nº {hymn.number}
+          </span>
+          <h1 className="text-3xl md:text-5xl font-display font-bold text-foreground leading-tight">
+            {hymn.title}
+          </h1>
+        </div>
+
+        {/* Lyrics Content */}
+        <div className={clsx(
+          "space-y-10 font-serif leading-loose text-foreground/90 transition-all duration-300",
+          textSizeClasses[fontSize]
+        )}>
+          {verseKeys.map((key, index) => (
+            <div key={key}>
+              <div className="relative pl-6 md:pl-0">
+                <span className="absolute left-0 top-0 text-sm font-sans text-muted-foreground/50 font-bold select-none md:-ml-8 w-6 text-right">
+                  {key}
+                </span>
+                <p dangerouslySetInnerHTML={{ __html: verses[key] }} />
+              </div>
+
+              {/* Show Chorus after first verse if it exists */}
+              {index === 0 && hymn.chorus && (
+                <div className="mt-8 ml-6 md:ml-8 pl-6 border-l-4 border-primary/20 bg-primary/5 py-6 pr-6 rounded-r-xl">
+                  <span className="block text-xs font-sans font-bold text-primary mb-2 uppercase tracking-wider">
+                    Coro
+                  </span>
+                  <p className="font-medium italic text-primary/80" dangerouslySetInnerHTML={{ __html: hymn.chorus }} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Footer Navigation */}
+        <div className="mt-16 pt-8 border-t border-border flex justify-between">
+          {hymn.number > 1 ? (
+            <Link href={`/hymn/${hymn.number - 1}`}>
+              <div className="flex flex-col items-start cursor-pointer group">
+                <span className="text-sm text-muted-foreground mb-1 group-hover:text-primary transition-colors flex items-center">
+                  <ArrowLeft className="w-3 h-3 mr-1" /> Anterior
+                </span>
+                <span className="font-display font-medium">Hino {hymn.number - 1}</span>
+              </div>
+            </Link>
+          ) : <div></div>}
+
+          {hymn.number < 640 && (
+            <Link href={`/hymn/${hymn.number + 1}`}>
+              <div className="flex flex-col items-end cursor-pointer group">
+                <span className="text-sm text-muted-foreground mb-1 group-hover:text-primary transition-colors flex items-center">
+                  Próximo <ArrowRight className="w-3 h-3 ml-1" />
+                </span>
+                <span className="font-display font-medium">Hino {hymn.number + 1}</span>
+              </div>
+            </Link>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
