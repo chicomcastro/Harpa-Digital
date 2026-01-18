@@ -12,8 +12,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/hymns" component={HymnList} />
-      <Route path="/hymn/:number" component={HymnDetail} />
+      <Route path="/hinos" component={HymnList} />
+      <Route path="/hino/:number" component={HymnDetail} />
       <Route component={NotFound} />
     </Switch>
   );

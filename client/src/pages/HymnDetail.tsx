@@ -1,7 +1,7 @@
 import { useParams, Link } from "wouter";
 import { useHymn } from "@/hooks/use-hymns";
 import { Navigation } from "@/components/Navigation";
-import { Loader2, ArrowLeft, Copy, Check, Type } from "lucide-react";
+import { Loader2, ArrowLeft, ArrowRight, Copy, Check, Type } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
@@ -57,7 +57,7 @@ export default function HymnDetail() {
         <div className="flex-1 flex flex-col items-center justify-center p-4">
           <h2 className="text-2xl font-bold mb-2">Hino não encontrado</h2>
           <p className="text-muted-foreground mb-6">O número {number} não corresponde a um hino registrado.</p>
-          <Link href="/hymns">
+          <Link href="/hinos">
             <span className="text-primary hover:underline cursor-pointer">Voltar para a lista</span>
           </Link>
         </div>
@@ -75,7 +75,7 @@ export default function HymnDetail() {
       <main className="flex-1 container mx-auto px-4 py-8 max-w-3xl">
         {/* Header Navigation */}
         <div className="flex items-center justify-between mb-8">
-          <Link href="/hymns">
+          <Link href="/hinos">
             <button className="flex items-center text-muted-foreground hover:text-foreground transition-colors group">
               <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
               Voltar
@@ -163,7 +163,7 @@ export default function HymnDetail() {
         {/* Footer Navigation */}
         <div className="mt-16 pt-8 border-t border-border flex justify-between">
           {hymn.number > 1 ? (
-            <Link href={`/hymn/${hymn.number - 1}`}>
+            <Link href={`/hino/${hymn.number - 1}`}>
               <div className="flex flex-col items-start cursor-pointer group">
                 <span className="text-sm text-muted-foreground mb-1 group-hover:text-primary transition-colors flex items-center">
                   <ArrowLeft className="w-3 h-3 mr-1" /> Anterior
@@ -174,7 +174,7 @@ export default function HymnDetail() {
           ) : <div></div>}
 
           {hymn.number < 640 && (
-            <Link href={`/hymn/${hymn.number + 1}`}>
+            <Link href={`/hino/${hymn.number + 1}`}>
               <div className="flex flex-col items-end cursor-pointer group">
                 <span className="text-sm text-muted-foreground mb-1 group-hover:text-primary transition-colors flex items-center">
                   Próximo <ArrowRight className="w-3 h-3 ml-1" />

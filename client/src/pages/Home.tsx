@@ -12,7 +12,7 @@ export default function Home() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchTerm.trim()) {
-      setLocation(`/hymns?q=${encodeURIComponent(searchTerm)}`);
+      setLocation(`/hinos?q=${encodeURIComponent(searchTerm)}`);
     }
   };
 
@@ -57,7 +57,7 @@ export default function Home() {
               </button>
               <button 
                 type="button"
-                onClick={() => setLocation('/hymns')}
+                onClick={() => setLocation('/hinos')}
                 className="inline-flex items-center px-6 py-2.5 rounded-lg bg-secondary text-secondary-foreground font-medium text-sm hover:bg-secondary/80 transition-colors"
               >
                 Ver Todos

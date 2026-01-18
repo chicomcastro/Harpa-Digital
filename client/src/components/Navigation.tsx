@@ -33,10 +33,10 @@ export function Navigation() {
         </Link>
 
         <div className="flex items-center gap-4">
-          <Link href="/hymns">
+          <Link href="/hinos">
             <span className={clsx(
               "text-sm font-medium transition-colors hover:text-primary cursor-pointer",
-              location.startsWith("/hymns") ? "text-primary" : "text-muted-foreground"
+              location.startsWith("/hinos") ? "text-primary" : "text-muted-foreground"
             )}>
               Hinário
             </span>
