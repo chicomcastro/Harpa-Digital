@@ -43,28 +43,27 @@ export default function HymnDetail() {
       const checkSources = async () => {
         const available: number[] = [];
         
-        // Helper to check source with a small delay between checks to avoid rate limits
-        const checkSource = async (idx: number) => {
+        // Try HEAD request first, if it fails due to CORS, we might still want to show the source
+        // as a "likely" source, or just show it if it's a known pattern.
+        // For DigitalOcean Spaces, CORS often blocks HEAD requests from different origins.
+        
+        for (let i = 0; i < audioSources.length; i++) {
           try {
-            // Using no-cache and mode: 'cors' to ensure we get fresh results
-            const response = await fetch(audioSources[idx].url, { 
+            const response = await fetch(audioSources[i].url, { 
               method: 'HEAD',
               mode: 'cors',
               cache: 'no-cache'
             });
             if (response.ok) {
-              return true;
+              available.push(i);
             }
           } catch (e) {
-            console.error(`Error checking source ${audioSources[idx].name}:`, e);
-          }
-          return false;
-        };
-
-        for (let i = 0; i < audioSources.length; i++) {
-          const isAvailable = await checkSource(i);
-          if (isAvailable) {
-            available.push(i);
+            console.warn(`HEAD check failed for ${audioSources[i].name}, assuming available if pattern matches:`, e);
+            // If it's harpacrista.org, we know the pattern is very reliable, so we'll include it
+            // even if HEAD fails (likely CORS).
+            if (audioSources[i].reference === "harpacrista.org") {
+              available.push(i);
+            }
           }
         }
         
@@ -75,7 +74,7 @@ export default function HymnDetail() {
       };
       checkSources();
     }
-  }, [hymn, formattedNumber]); // Added formattedNumber to dependencies
+  }, [hymn, formattedNumber]);
 
   useEffect(() => {
     if (hymn) {
