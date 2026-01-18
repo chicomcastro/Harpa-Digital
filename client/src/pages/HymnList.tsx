@@ -35,6 +35,10 @@ export default function HymnList() {
 
   const totalPages = data ? Math.ceil(data.total / LIMIT) : 1;
 
+  useEffect(() => {
+    document.title = "Lista de Hinos - Harpa Cristã";
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navigation />

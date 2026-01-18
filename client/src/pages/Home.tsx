@@ -16,6 +16,10 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    document.title = "Harpa Cristã - Hinário Digital";
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans">
       <Navigation />

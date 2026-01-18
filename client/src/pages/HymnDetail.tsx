@@ -39,6 +39,12 @@ export default function HymnDetail() {
     lg: "text-xl md:text-2xl"
   };
 
+  useEffect(() => {
+    if (hymn) {
+      document.title = `${hymn.number}. ${hymn.title} - Harpa Cristã`;
+    }
+  }, [hymn]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
