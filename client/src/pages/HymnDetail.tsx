@@ -1,8 +1,8 @@
 import { useParams, Link } from "wouter";
 import { useHymn } from "@/hooks/use-hymns";
 import { Navigation } from "@/components/Navigation";
-import { Loader2, ArrowLeft, ArrowRight, Copy, Check, Type } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Loader2, ArrowLeft, ArrowRight, Copy, Check, Type, Play, Pause, Volume2, Settings2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 
@@ -13,6 +13,62 @@ export default function HymnDetail() {
   
   const [copied, setCopied] = useState(false);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [audioSource, setAudioSource] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const formattedNumber = hymnNumber.toString().padStart(3, '0');
+  const audioSources = [
+    { name: "Harpa Online", url: `https://aharpacristaonline.com.br/audio/${formattedNumber}-${hymn?.title?.toLowerCase()?.normalize("NFD")?.replace(/[\u0300-\u036f]/g, "")?.replace(/\s+/g, '-')}.mp3` },
+    { name: "Digital Ocean", url: `https://harpa.nyc3.digitaloceanspaces.com/${formattedNumber}.mp3` }
+  ];
+
+  useEffect(() => {
+    if (hymn) {
+      document.title = `${hymn.number}. ${hymn.title} - Harpa Cristã`;
+      setIsPlaying(false);
+      setCurrentTime(0);
+    }
+  }, [hymn]);
+
+  const togglePlay = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+    }
+  };
+
+  const handleAudioError = () => {
+    if (audioSource === 0) {
+      setAudioSource(1);
+    } else {
+      setIsPlaying(false);
+    }
+  };
+
+  const formatTime = (time: number) => {
+    const mins = Math.floor(time / 60);
+    const secs = Math.floor(time % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const handleCopy = () => {
     if (!hymn) return;
@@ -130,13 +186,83 @@ export default function HymnDetail() {
         </div>
 
         {/* Hymn Header */}
-        <div className="text-center mb-12 border-b border-border/50 pb-8">
+        <div className="text-center mb-8 border-b border-border/50 pb-8">
           <span className="inline-block px-3 py-1 bg-primary/10 text-primary font-mono font-bold rounded-lg mb-4">
             Nº {hymn.number}
           </span>
-          <h1 className="text-3xl md:text-5xl font-display font-bold text-foreground leading-tight">
+          <h1 className="text-3xl md:text-5xl font-display font-bold text-foreground leading-tight mb-8">
             {hymn.title}
           </h1>
+
+          {/* Audio Player */}
+          <div className="max-w-md mx-auto bg-card border border-border rounded-2xl p-4 shadow-sm">
+            <audio 
+              ref={audioRef}
+              src={audioSources[audioSource].url}
+              onTimeUpdate={handleTimeUpdate}
+              onLoadedMetadata={handleLoadedMetadata}
+              onError={handleAudioError}
+              onEnded={() => setIsPlaying(false)}
+            />
+            
+            <div className="flex items-center gap-4 mb-4">
+              <button 
+                onClick={togglePlay}
+                className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 transition-transform"
+              >
+                {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-1" />}
+              </button>
+              
+              <div className="flex-1">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-medium text-muted-foreground">{formatTime(currentTime)}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{formatTime(duration)}</span>
+                </div>
+                <div 
+                  className="h-1.5 w-full bg-muted rounded-full cursor-pointer relative"
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    if (audioRef.current) {
+                      audioRef.current.currentTime = percent * duration;
+                    }
+                  }}
+                >
+                  <div 
+                    className="absolute top-0 left-0 h-full bg-primary rounded-full"
+                    style={{ width: `${(currentTime / duration) * 100}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-border/50">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Volume2 className="w-4 h-4" />
+                <span>Tocando de: <strong>{audioSources[audioSource].name}</strong></span>
+              </div>
+              
+              <div className="flex gap-2">
+                {audioSources.map((source, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => {
+                      setAudioSource(idx);
+                      setIsPlaying(false);
+                    }}
+                    className={clsx(
+                      "px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider transition-colors",
+                      audioSource === idx 
+                        ? "bg-primary/10 text-primary" 
+                        : "text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    V{idx + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Lyrics Content */}
