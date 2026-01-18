@@ -2,7 +2,7 @@ import { useParams, Link } from "wouter";
 import { useHymn } from "@/hooks/use-hymns";
 import { Navigation } from "@/components/Navigation";
 import { Loader2, ArrowLeft, ArrowRight, Copy, Check, Type } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 
