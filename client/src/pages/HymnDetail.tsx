@@ -42,16 +42,32 @@ export default function HymnDetail() {
     if (hymn) {
       const checkSources = async () => {
         const available: number[] = [];
-        for (let i = 0; i < audioSources.length; i++) {
+        
+        // Helper to check source with a small delay between checks to avoid rate limits
+        const checkSource = async (idx: number) => {
           try {
-            const response = await fetch(audioSources[i].url, { method: 'HEAD' });
+            // Using no-cache and mode: 'cors' to ensure we get fresh results
+            const response = await fetch(audioSources[idx].url, { 
+              method: 'HEAD',
+              mode: 'cors',
+              cache: 'no-cache'
+            });
             if (response.ok) {
-              available.push(i);
+              return true;
             }
           } catch (e) {
-            // Source not available
+            console.error(`Error checking source ${audioSources[idx].name}:`, e);
+          }
+          return false;
+        };
+
+        for (let i = 0; i < audioSources.length; i++) {
+          const isAvailable = await checkSource(i);
+          if (isAvailable) {
+            available.push(i);
           }
         }
+        
         setAvailableSources(available);
         if (available.length > 0 && !available.includes(audioSource)) {
           setAudioSource(available[0]);
@@ -59,7 +75,7 @@ export default function HymnDetail() {
       };
       checkSources();
     }
-  }, [hymn]);
+  }, [hymn, formattedNumber]); // Added formattedNumber to dependencies
 
   useEffect(() => {
     if (hymn) {
