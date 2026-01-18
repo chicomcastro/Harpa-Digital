@@ -221,93 +221,99 @@ export default function HymnDetail() {
           </h1>
 
           {/* Audio Player */}
-          <div className="max-w-md mx-auto bg-card border border-border rounded-2xl p-4 shadow-sm">
-            <audio 
-              ref={audioRef}
-              src={audioSources[audioSource].url}
-              onTimeUpdate={handleTimeUpdate}
-              onLoadedMetadata={handleLoadedMetadata}
-              onError={handleAudioError}
-              onEnded={() => setIsPlaying(false)}
-            />
-            
-            <div className="flex items-center gap-4 mb-4">
-              <button 
-                onClick={togglePlay}
-                className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 transition-transform"
-              >
-                {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-1" />}
-              </button>
+          {availableSources.length > 0 ? (
+            <div className="max-w-md mx-auto bg-card border border-border rounded-2xl p-4 shadow-sm">
+              <audio 
+                ref={audioRef}
+                src={audioSources[audioSource].url}
+                onTimeUpdate={handleTimeUpdate}
+                onLoadedMetadata={handleLoadedMetadata}
+                onError={handleAudioError}
+                onEnded={() => setIsPlaying(false)}
+              />
               
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-medium text-muted-foreground">{formatTime(currentTime)}</span>
-                  <span className="text-xs font-medium text-muted-foreground">{formatTime(duration)}</span>
-                </div>
-                <div 
-                  className="h-1.5 w-full bg-muted rounded-full cursor-pointer relative"
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const percent = (e.clientX - rect.left) / rect.width;
-                    if (audioRef.current) {
-                      audioRef.current.currentTime = percent * duration;
-                    }
-                  }}
+              <div className="flex items-center gap-4 mb-4">
+                <button 
+                  onClick={togglePlay}
+                  className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 transition-transform"
                 >
+                  {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-1" />}
+                </button>
+                
+                <div className="flex-1">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-medium text-muted-foreground">{formatTime(currentTime)}</span>
+                    <span className="text-xs font-medium text-muted-foreground">{formatTime(duration)}</span>
+                  </div>
                   <div 
-                    className="absolute top-0 left-0 h-full bg-primary rounded-full"
-                    style={{ width: `${(currentTime / duration) * 100}%` }}
-                  />
+                    className="h-1.5 w-full bg-muted rounded-full cursor-pointer relative"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const percent = (e.clientX - rect.left) / rect.width;
+                      if (audioRef.current) {
+                        audioRef.current.currentTime = percent * duration;
+                      }
+                    }}
+                  >
+                    <div 
+                      className="absolute top-0 left-0 h-full bg-primary rounded-full"
+                      style={{ width: `${(currentTime / duration) * 100}%` }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-border/50">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Volume2 className="w-4 h-4" />
-                <span>Fonte: <strong><a href={audioSources[audioSource].link} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors underline decoration-dotted">{audioSources[audioSource].reference}</a></strong></span>
+              <div className="flex items-center justify-between pt-2 border-t border-border/50">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Volume2 className="w-4 h-4" />
+                  <span>Fonte: <strong><a href={audioSources[audioSource].link} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors underline decoration-dotted">{audioSources[audioSource].reference}</a></strong></span>
+                </div>
+                
+                <Popover.Root>
+                  <Popover.Trigger asChild>
+                    {availableSources.length > 1 ? (
+                      <button className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted transition-colors">
+                        Outras Versões <ChevronDown className="w-3 h-3" />
+                      </button>
+                    ) : <div />}
+                  </Popover.Trigger>
+                  <Popover.Portal>
+                    <Popover.Content 
+                      className="z-[1000] w-48 bg-card border border-border p-2 rounded-xl shadow-xl animate-in fade-in zoom-in-95 duration-200"
+                      sideOffset={5}
+                    >
+                      <div className="space-y-1">
+                        {availableSources.map((idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              setAudioSource(idx);
+                              setIsPlaying(false);
+                            }}
+                            className={clsx(
+                              "w-full text-left px-3 py-2 rounded-lg text-xs transition-colors",
+                              audioSource === idx 
+                                ? "bg-primary/10 text-primary font-bold" 
+                                : "text-muted-foreground hover:bg-muted"
+                            )}
+                          >
+                            <div className="flex flex-col">
+                              <span>Versão {idx + 1}</span>
+                              <span className="text-[10px] opacity-70 font-normal">{audioSources[idx].name}</span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </Popover.Content>
+                  </Popover.Portal>
+                </Popover.Root>
               </div>
-              
-              <Popover.Root>
-                <Popover.Trigger asChild>
-                  {availableSources.length > 1 ? (
-                    <button className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-muted transition-colors">
-                      Outras Versões <ChevronDown className="w-3 h-3" />
-                    </button>
-                  ) : <div />}
-                </Popover.Trigger>
-                <Popover.Portal>
-                  <Popover.Content 
-                    className="z-[1000] w-48 bg-card border border-border p-2 rounded-xl shadow-xl animate-in fade-in zoom-in-95 duration-200"
-                    sideOffset={5}
-                  >
-                    <div className="space-y-1">
-                      {availableSources.map((idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => {
-                            setAudioSource(idx);
-                            setIsPlaying(false);
-                          }}
-                          className={clsx(
-                            "w-full text-left px-3 py-2 rounded-lg text-xs transition-colors",
-                            audioSource === idx 
-                              ? "bg-primary/10 text-primary font-bold" 
-                              : "text-muted-foreground hover:bg-muted"
-                          )}
-                        >
-                          <div className="flex flex-col">
-                            <span>Versão {idx + 1}</span>
-                            <span className="text-[10px] opacity-70 font-normal">{audioSources[idx].name}</span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </Popover.Content>
-                </Popover.Portal>
-              </Popover.Root>
             </div>
-          </div>
+          ) : (
+            <div className="max-w-md mx-auto bg-muted/30 border border-border/50 rounded-2xl p-4 text-center">
+              <span className="text-xs text-muted-foreground">Áudio não disponível para este hino</span>
+            </div>
+          )}
         </div>
 
         {/* Lyrics Content */}
