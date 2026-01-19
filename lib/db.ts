@@ -16,9 +16,19 @@ let dbInstance: ReturnType<typeof drizzle> | null = null;
 
 function getPool() {
   if (!pool) {
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error("DATABASE_URL is not set");
+    }
+    console.log("Connecting to database:", connectionString.replace(/:[^:@]+@/, ':****@'));
     pool = new Pool({ 
-      connectionString: process.env.DATABASE_URL,
+      connectionString,
       max: 1, // Limit connections for SSG
+    });
+    
+    // Test connection
+    pool.on('error', (err) => {
+      console.error('Unexpected error on idle client', err);
     });
   }
   return pool;
