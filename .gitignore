@@ -10,6 +10,9 @@ node_modules
 /.next/
 /out/
 
+# Static data (will be generated in CI)
+/public/hymns-data.json
+
 # Production
 /build
 /dist

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "next build",
     "start": "next start",
     "lint": "next lint",
     "check": "tsc",
@@ -13,6 +14,7 @@
     "db:up": "docker-compose up -d",
     "db:down": "docker-compose down",
     "db:logs": "docker-compose logs -f postgres",
+    "generate:static-data": "dotenv -e .env.local -- tsx scripts/generate-static-data.ts",
     "setup": "npm install && docker-compose up -d && sleep 5 && npm run db:push && npm run db:seed"
   },
   "dependencies": {
