@@ -1,9 +1,7 @@
 "use client";
 
-"use client";
-
 import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Navigation } from "@/components/Navigation";
 import { SearchInput } from "@/components/SearchInput";
 import { HymnCard } from "@/components/HymnCard";
@@ -18,6 +16,7 @@ interface HymnListResponse {
 
 export default function HymnList() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialQuery = searchParams?.get("q") || "";
 
   const [search, setSearch] = useState(initialQuery);
@@ -27,6 +26,11 @@ export default function HymnList() {
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
   const LIMIT = 50;
+
+  const handleClearSearch = () => {
+    setSearch("");
+    router.push("/hinos");
+  };
 
   // Debounce search
   useEffect(() => {
@@ -106,15 +110,19 @@ export default function HymnList() {
               Tentar novamente
             </button>
           </div>
-        ) : data?.items.length === 0 ? (
+        ) : data?.items.length === 0 && debouncedSearch ? (
           <div className="text-center py-20">
             <p className="text-lg text-muted-foreground">Nenhum hino encontrado para "{debouncedSearch}"</p>
             <button 
-              onClick={() => setSearch("")}
+              onClick={handleClearSearch}
               className="mt-4 text-primary hover:underline font-medium"
             >
               Limpar busca
             </button>
+          </div>
+        ) : data?.items.length === 0 && !debouncedSearch ? (
+          <div className="text-center py-20">
+            <p className="text-lg text-muted-foreground">Nenhum hino cadastrado no banco de dados.</p>
           </div>
         ) : (
           <>

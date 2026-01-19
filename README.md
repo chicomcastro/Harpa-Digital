@@ -8,7 +8,6 @@ Hinário digital da Harpa Cristã - Hinário oficial das Assembleias de Deus no 
 - **TypeScript**
 - **Tailwind CSS**
 - **Drizzle ORM** com PostgreSQL
-- **React Query** (para busca client-side)
 - **Framer Motion** (animações)
 
 ## Estrutura do Projeto
@@ -22,8 +21,9 @@ Hinário digital da Harpa Cristã - Hinário oficial das Assembleias de Deus no 
 │   └── page.tsx           # Página inicial
 ├── components/            # Componentes React
 ├── lib/                   # Utilitários e acesso ao banco
+├── scripts/               # Scripts utilitários (seeding, etc)
 ├── shared/                # Schema e tipos compartilhados
-└── server/                # Código do servidor (legado, pode ser removido)
+└── docker/                # Configurações Docker
 ```
 
 ## Configuração
@@ -89,6 +89,7 @@ O projeto usa Next.js com SSG para pré-renderizar todas as páginas de hinos no
 - `npm run lint` - Executa linter
 - `npm run check` - Verifica tipos TypeScript
 - `npm run db:push` - Sincroniza schema do banco
+- `npm run db:seed` - Popula o banco com os hinos do JSON
 
 ## Migração do Vite para Next.js
 

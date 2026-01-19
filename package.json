@@ -9,10 +9,11 @@
     "lint": "next lint",
     "check": "tsc",
     "db:push": "dotenv -e .env.local -- drizzle-kit push",
+    "db:seed": "dotenv -e .env.local -- tsx scripts/seed.ts",
     "db:up": "docker-compose up -d",
     "db:down": "docker-compose down",
     "db:logs": "docker-compose logs -f postgres",
-    "setup": "npm install && docker-compose up -d && sleep 5 && npm run db:push"
+    "setup": "npm install && docker-compose up -d && sleep 5 && npm run db:push && npm run db:seed"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -88,6 +89,7 @@
     "eslint-config-next": "^15.1.6",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.17",
+    "tsx": "^4.21.0",
     "typescript": "5.6.3"
   },
   "overrides": {
