@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Soft, spiritual palette based on blues and whites */
+  --background: 210 20% 98%;      /* Very light cool gray */
+  --foreground: 222 47% 11%;      /* Deep navy blue text */
+  
+  --primary: 215 25% 27%;         /* Slate blue - Sophisticated, reliable */
+  --primary-foreground: 210 40% 98%;
+
+  --secondary: 210 40% 96%;       /* Very subtle blue-gray */
+  --secondary-foreground: 222 47% 11%;
+
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+
+  --accent: 201 96% 32%;          /* Deep Cerulean - A touch of vibrancy */
+  --accent-foreground: 210 40% 98%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 215 25% 27%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+
+  --font-serif: 'Libre Baskerville', serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Playfair Display', serif;
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: 222 47% 11%;      /* Deep navy background */
+  --foreground: 210 40% 98%;      /* Off-white text */
+
+  --primary: 210 40% 98%;         /* White primarily for contrast */
+  --primary-foreground: 222 47% 11%;
+
+  --secondary: 217 33% 17%;       /* Darker blue-gray */
+  --secondary-foreground: 210 40% 98%;
+
+  --muted: 217 33% 17%;
+  --muted-foreground: 215 20% 65%;
+
+  --accent: 201 96% 32%;
+  --accent-foreground: 210 40% 98%;
+
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 217 33% 22%;
+  --input: 217 33% 22%;
+  --ring: 210 40% 98%;
+
+  --card: 222 47% 13%;            /* Slightly lighter navy for cards */
+  --card-foreground: 210 40% 98%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased font-sans selection:bg-accent/20 selection:text-foreground;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    @apply font-semibold tracking-tight;
+  }
+
+  p {
+    @apply leading-relaxed;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  /* Custom scrollbar for song content */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+  
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
