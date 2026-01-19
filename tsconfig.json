@@ -26,6 +26,6 @@
       "@/lib/*": ["./lib/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "components/**/*.ts", "components/**/*.tsx", "lib/**/*.ts", "hooks/**/*.ts", "shared/**/*.ts", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "client", "server", "script", "vite.config.ts", "dist", ".next"]
 }
