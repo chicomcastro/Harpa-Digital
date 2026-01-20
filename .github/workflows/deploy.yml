@@ -78,6 +78,10 @@ jobs:
         run: |
           cp app/hinos/page-static.tsx app/hinos/page.tsx
 
+      - name: Remove API routes for static export
+        run: |
+          rm -rf app/api
+
       - name: Setup static config
         run: |
           cp next.config.static.js next.config.js

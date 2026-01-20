@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Navigation } from "@/components/Navigation";
 import { SearchInput } from "@/components/SearchInput";
@@ -14,7 +14,7 @@ interface HymnListResponse {
   total: number;
 }
 
-export default function HymnList() {
+function HymnListContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams?.get("q") || "";
@@ -188,6 +188,24 @@ export default function HymnList() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function HymnList() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex flex-col">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8 max-w-5xl">
+          <div className="flex flex-col items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
+            <p className="text-muted-foreground">Carregando...</p>
+          </div>
+        </div>
+      </div>
+    }>
+      <HymnListContent />
+    </Suspense>
   );
 }
 
