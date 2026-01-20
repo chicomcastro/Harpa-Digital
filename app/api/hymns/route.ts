@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { storage } from "@/lib/storage";
-import { api } from "@/shared/routes";
+import { api } from "@shared/routes";
 import { z } from "zod";
 
 export async function GET(req: NextRequest) {
