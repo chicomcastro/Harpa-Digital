@@ -14,10 +14,23 @@ async function seedDatabase() {
       return;
     }
 
-    // Ler arquivo JSON
-    const jsonPath = path.resolve(process.cwd(), "harpa_crista_640_hinos.json");
-    if (!fs.existsSync(jsonPath)) {
-      throw new Error(`Arquivo não encontrado: ${jsonPath}`);
+    // Ler arquivo JSON (tentar múltiplos caminhos)
+    const possiblePaths = [
+      path.resolve(process.cwd(), "data", "harpa_crista_640_hinos.json"),
+      path.resolve(process.cwd(), "harpa_crista_640_hinos.json"),
+    ];
+    
+    let jsonPath: string | null = null;
+    for (const possiblePath of possiblePaths) {
+      if (fs.existsSync(possiblePath)) {
+        jsonPath = possiblePath;
+        console.log(`✅ Arquivo encontrado em: ${jsonPath}`);
+        break;
+      }
+    }
+    
+    if (!jsonPath) {
+      throw new Error(`Arquivo não encontrado. Procurado em: ${possiblePaths.join(", ")}`);
     }
 
     const fileContent = fs.readFileSync(jsonPath, "utf-8");
