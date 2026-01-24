@@ -15,6 +15,10 @@ export async function GET(req: NextRequest) {
     });
     
     const result = await storage.getHymns(input);
+
+    // If there's a search, we want to prioritize favorites if provided in context
+    // For now, the client will handle sorting since favorites are in localStorage
+    
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof z.ZodError) {

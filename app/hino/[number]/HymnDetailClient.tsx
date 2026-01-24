@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
-import { ArrowLeft, ArrowRight, Copy, Check, Type, Play, Pause, Volume2, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, Copy, Check, Type, Play, Pause, Volume2, ChevronDown, Heart, Share2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
@@ -17,6 +17,7 @@ interface HymnDetailClientProps {
 
 export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientProps) {
   const [copied, setCopied] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [audioSource, setAudioSource] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -27,6 +28,65 @@ export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientP
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const formattedNumber = hymn.number.toString().padStart(3, '0');
+
+  // Favorites logic
+  useEffect(() => {
+    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    setIsFavorite(favorites.includes(hymn.number));
+  }, [hymn.number]);
+
+  const toggleFavorite = async () => {
+    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    let newFavorites;
+    const action = isFavorite ? 'remove' : 'add';
+    
+    if (isFavorite) {
+      newFavorites = favorites.filter((n: number) => n !== hymn.number);
+    } else {
+      newFavorites = [...favorites, hymn.number];
+    }
+    
+    localStorage.setItem('favorites', JSON.stringify(newFavorites));
+    setIsFavorite(!isFavorite);
+
+    // Dual write to DB (best effort)
+    try {
+      let deviceId = localStorage.getItem('deviceId');
+      if (!deviceId) {
+        deviceId = Math.random().toString(36).substring(2, 15);
+        localStorage.setItem('deviceId', deviceId);
+      }
+      
+      await fetch('/api/favorites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hymnNumber: hymn.number, deviceId, action })
+      });
+    } catch (e) {
+      console.warn("Failed to sync favorite with server", e);
+    }
+  };
+
+  const handleShare = async () => {
+    const shareData = {
+      title: `${hymn.number}. ${hymn.title} - Harpa Cristã`,
+      text: `Confira o hino ${hymn.number} - ${hymn.title} na Harpa Cristã Digital`,
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch (e) {
+      console.error("Error sharing", e);
+    }
+  };
+
   const audioSources = [
     { 
       name: "Harpa Online", 
@@ -164,6 +224,25 @@ export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientP
           </Link>
 
           <div className="flex items-center gap-2">
+            <button 
+              onClick={toggleFavorite}
+              className={clsx(
+                "p-2 rounded-full transition-colors",
+                isFavorite ? "text-red-500 bg-red-50 dark:bg-red-950/20" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+              title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+            >
+              <Heart className={clsx("w-5 h-5", isFavorite && "fill-current")} />
+            </button>
+
+            <button 
+              onClick={handleShare}
+              className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+              title="Compartilhar"
+            >
+              <Share2 className="w-5 h-5" />
+            </button>
+
             <div className="relative group">
               <button 
                 onClick={() => setFontSize(s => s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm')}

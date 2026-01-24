@@ -1,15 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Navigation } from "@/components/Navigation";
 import { SearchInput } from "@/components/SearchInput";
 import { motion } from "framer-motion";
 import { ArrowRight, Music, BookOpen, Heart } from "lucide-react";
+import type { Hymn } from "@shared/schema";
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [favorites, setFavorites] = useState<Hymn[]>([]);
   const router = useRouter();
+
+  useEffect(() => {
+    const favNumbers = JSON.parse(localStorage.getItem('favorites') || '[]');
+    if (favNumbers.length > 0) {
+      // Fetch favorite hymns details
+      Promise.all(favNumbers.slice(0, 5).map((num: number) => 
+        fetch(`/api/hymns/${num}`).then(res => res.ok ? res.json() : null)
+      )).then(results => {
+        setFavorites(results.filter(h => h !== null));
+      });
+    }
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +87,30 @@ export default function Home() {
               </button>
             </div>
           </form>
+
+          {favorites.length > 0 && (
+            <div className="mb-12 text-left">
+              <h2 className="text-xl font-display font-semibold mb-4 flex items-center gap-2">
+                <Heart className="w-5 h-5 text-red-500 fill-current" />
+                Seus Favoritos
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {favorites.map((hymn) => (
+                  <button
+                    key={hymn.number}
+                    onClick={() => router.push(`/hino/${hymn.number}`)}
+                    className="p-3 rounded-xl border border-border/50 bg-card hover:border-primary/20 transition-colors text-left flex items-center justify-between group"
+                  >
+                    <span className="font-medium truncate mr-2">
+                      <span className="text-primary mr-2 font-mono text-sm">{hymn.number}</span>
+                      {hymn.title}
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left max-w-3xl mx-auto">
             {[

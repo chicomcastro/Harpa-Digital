@@ -62,7 +62,21 @@ function HymnListContent() {
         return res.json();
       })
       .then((data: HymnListResponse) => {
-        setData(data);
+        const favNumbers = JSON.parse(localStorage.getItem('favorites') || '[]');
+        
+        // Sort items to put favorites first in search results
+        let items = [...data.items];
+        if (debouncedSearch) {
+          items.sort((a, b) => {
+            const aFav = favNumbers.includes(a.number);
+            const bFav = favNumbers.includes(b.number);
+            if (aFav && !bFav) return -1;
+            if (!aFav && bFav) return 1;
+            return 0;
+          });
+        }
+        
+        setData({ ...data, items });
         setIsLoading(false);
       })
       .catch(() => {
