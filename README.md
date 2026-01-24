@@ -2,6 +2,11 @@
 
 Hinário digital da Harpa Cristã - Hinário oficial das Assembleias de Deus no Brasil.
 
+## Demonstração Online
+
+A aplicação está disponível publicamente em:
+[https://chicomcastro.github.io/Harpa-Digital/](https://chicomcastro.github.io/Harpa-Digital/)
+
 ## Tecnologias
 
 - **Next.js 15** com App Router e Static Site Generation (SSG)
