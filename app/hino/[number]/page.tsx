@@ -72,5 +72,17 @@ export default async function HymnDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  return <HymnDetailClient hymn={hymn} />;
+  // Fetch neighbor hymns for navigation titles
+  const [prevHymn, nextHymn] = await Promise.all([
+    hymn.number > 1 ? storage.getHymnByNumber(hymn.number - 1) : null,
+    hymn.number < 640 ? storage.getHymnByNumber(hymn.number + 1) : null,
+  ]);
+
+  return (
+    <HymnDetailClient 
+      hymn={hymn} 
+      prevHymn={prevHymn || undefined} 
+      nextHymn={nextHymn || undefined} 
+    />
+  );
 }

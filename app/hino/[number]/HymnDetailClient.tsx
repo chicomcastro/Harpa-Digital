@@ -11,9 +11,11 @@ import type { Hymn } from "@shared/schema";
 
 interface HymnDetailClientProps {
   hymn: Hymn;
+  prevHymn?: Hymn;
+  nextHymn?: Hymn;
 }
 
-export function HymnDetailClient({ hymn }: HymnDetailClientProps) {
+export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientProps) {
   const [copied, setCopied] = useState(false);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [audioSource, setAudioSource] = useState(0);
@@ -340,25 +342,29 @@ export function HymnDetailClient({ hymn }: HymnDetailClientProps) {
         </div>
 
         {/* Footer Navigation */}
-        <div className="mt-16 pt-8 border-t border-border flex justify-between">
+        <div className="mt-16 pt-8 border-t border-border flex justify-between gap-4">
           {hymn.number > 1 ? (
-            <Link href={`/hino/${hymn.number - 1}`}>
+            <Link href={`/hino/${hymn.number - 1}`} className="flex-1 max-w-[45%]">
               <div className="flex flex-col items-start cursor-pointer group">
                 <span className="text-sm text-muted-foreground mb-1 group-hover:text-primary transition-colors flex items-center">
                   <ArrowLeft className="w-3 h-3 mr-1" /> Anterior
                 </span>
-                <span className="font-display font-medium">Hino {hymn.number - 1}</span>
+                <span className="font-display font-medium truncate w-full text-left">
+                  {prevHymn ? `${prevHymn.number}. ${prevHymn.title}` : `Hino ${hymn.number - 1}`}
+                </span>
               </div>
             </Link>
-          ) : <div></div>}
+          ) : <div className="flex-1"></div>}
 
           {hymn.number < 640 && (
-            <Link href={`/hino/${hymn.number + 1}`}>
+            <Link href={`/hino/${hymn.number + 1}`} className="flex-1 max-w-[45%]">
               <div className="flex flex-col items-end cursor-pointer group">
                 <span className="text-sm text-muted-foreground mb-1 group-hover:text-primary transition-colors flex items-center">
                   Próximo <ArrowRight className="w-3 h-3 ml-1" />
                 </span>
-                <span className="font-display font-medium">Hino {hymn.number + 1}</span>
+                <span className="font-display font-medium truncate w-full text-right">
+                  {nextHymn ? `${nextHymn.number}. ${nextHymn.title}` : `Hino ${hymn.number + 1}`}
+                </span>
               </div>
             </Link>
           )}
