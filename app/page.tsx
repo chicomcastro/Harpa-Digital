@@ -13,7 +13,10 @@ export default function Home() {
   const [favorites, setFavorites] = useState<Hymn[]>([]);
   const router = useRouter();
 
+  const [isMounted, setIsMounted] = useState(false);
+
   useEffect(() => {
+    setIsMounted(true);
     const favNumbers = JSON.parse(localStorage.getItem('favorites') || '[]');
     if (favNumbers.length > 0) {
       // Fetch favorite hymns details
@@ -88,7 +91,7 @@ export default function Home() {
             </div>
           </form>
 
-          {favorites.length > 0 && (
+          {isMounted && favorites.length > 0 && (
             <div className="mb-12 text-left">
               <h2 className="text-xl font-display font-semibold mb-4 flex items-center gap-2">
                 <Heart className="w-5 h-5 text-red-500 fill-current" />

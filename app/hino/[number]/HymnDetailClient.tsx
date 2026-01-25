@@ -83,7 +83,9 @@ export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientP
         setTimeout(() => setCopied(false), 2000);
       }
     } catch (e) {
-      console.error("Error sharing", e);
+      if (e instanceof Error && e.name !== 'AbortError') {
+        console.error("Error sharing", e);
+      }
     }
   };
 
@@ -333,8 +335,8 @@ export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientP
                     }}
                   >
                     <div 
-                      className="absolute top-0 left-0 h-full bg-primary rounded-full"
-                      style={{ width: `${(currentTime / duration) * 100}%` }}
+                      className="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-150"
+                      style={{ width: duration > 0 ? `${(currentTime / duration) * 100}%` : '0%' }}
                     />
                   </div>
                 </div>

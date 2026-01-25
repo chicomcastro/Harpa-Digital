@@ -3,9 +3,10 @@ import { storage } from "@/lib/storage";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { number: string } }
+  { params }: { params: Promise<{ number: string }> }
 ) {
-  const number = Number(params.number);
+  const resolvedParams = await params;
+  const number = Number(resolvedParams.number);
   if (isNaN(number)) {
     return NextResponse.json({ message: "Invalid hymn number" }, { status: 400 });
   }
