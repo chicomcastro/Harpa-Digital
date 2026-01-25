@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { favorites } from "@/shared/schema";
+import { favorites } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 
 export async function POST(req: NextRequest) {
