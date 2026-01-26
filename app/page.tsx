@@ -7,6 +7,7 @@ import { SearchInput } from "@/components/SearchInput";
 import { motion } from "framer-motion";
 import { ArrowRight, Music, BookOpen, Heart } from "lucide-react";
 import type { Hymn } from "@shared/schema";
+import { clsx } from "clsx";
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -91,44 +92,25 @@ export default function Home() {
             </div>
           </form>
 
-          {isMounted && favorites.length > 0 && (
-            <div className="mb-12 text-left">
-              <h2 className="text-xl font-display font-semibold mb-4 flex items-center gap-2">
-                <Heart className="w-5 h-5 text-red-500 fill-current" />
-                Seus Favoritos
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {favorites.map((hymn) => (
-                  <button
-                    key={hymn.number}
-                    onClick={() => router.push(`/hino/${hymn.number}`)}
-                    className="p-3 rounded-xl border border-border/50 bg-card hover:border-primary/20 transition-colors text-left flex items-center justify-between group"
-                  >
-                    <span className="font-medium truncate mr-2">
-                      <span className="text-primary mr-2 font-mono text-sm">{hymn.number}</span>
-                      {hymn.title}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left max-w-4xl mx-auto">
             {[
-              { icon: BookOpen, title: "640 Hinos", desc: "Acervo completo e original" },
-              { icon: Music, title: "Louvor", desc: "Adoração em espírito e verdade" },
-              { icon: Heart, title: "Devocional", desc: "Inspiração para seu dia a dia" }
+              { icon: Heart, title: "Favoritos", desc: "Seus hinos preferidos", color: "text-red-500", action: () => router.push('/favoritos') },
+              { icon: BookOpen, title: "640 Hinos", desc: "Acervo completo e original", color: "text-primary", action: () => router.push('/hinos') },
+              { icon: Music, title: "Louvor", desc: "Adoração em espírito e verdade", color: "text-primary" },
+              { icon: Heart, title: "Devocional", desc: "Inspiração diária", color: "text-primary" }
             ].map((item, i) => (
               <motion.div 
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 + (i * 0.1) }}
-                className="p-4 rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm hover:border-primary/20 transition-colors"
+                onClick={item.action}
+                className={clsx(
+                  "p-4 rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm hover:border-primary/20 transition-colors",
+                  item.action && "cursor-pointer hover:bg-card"
+                )}
               >
-                <item.icon className="w-5 h-5 text-primary mb-2" />
+                <item.icon className={clsx("w-5 h-5 mb-2", item.color)} />
                 <h3 className="font-semibold text-foreground">{item.title}</h3>
                 <p className="text-sm text-muted-foreground">{item.desc}</p>
               </motion.div>
