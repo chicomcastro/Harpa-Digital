@@ -9,6 +9,9 @@ import { clsx } from "clsx";
 import * as Popover from "@radix-ui/react-popover";
 import type { Hymn } from "@shared/schema";
 
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+
 interface HymnDetailClientProps {
   hymn: Hymn;
   prevHymn?: Hymn;
@@ -16,6 +19,8 @@ interface HymnDetailClientProps {
 }
 
 export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientProps) {
+  const router = useRouter();
+  const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
@@ -48,6 +53,21 @@ export function HymnDetailClient({ hymn, prevHymn, nextHymn }: HymnDetailClientP
     
     localStorage.setItem('favorites', JSON.stringify(newFavorites));
     setIsFavorite(!isFavorite);
+
+    if (!isFavorite) {
+      toast({
+        title: "Favoritado com sucesso!",
+        description: "Este hino foi adicionado aos seus favoritos.",
+        action: (
+          <button 
+            onClick={() => router.push('/')}
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-xs font-medium ring-offset-background transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+          >
+            Abrir Favoritos
+          </button>
+        ),
+      });
+    }
 
     // Dual write to DB (best effort)
     try {
