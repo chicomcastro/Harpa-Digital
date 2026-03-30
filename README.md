@@ -96,16 +96,6 @@ O projeto usa Next.js com SSG para pré-renderizar todas as páginas de hinos no
 - `npm run db:push` - Sincroniza schema do banco
 - `npm run db:seed` - Popula o banco com os hinos do JSON
 
-## Migração do Vite para Next.js
-
-Este projeto foi migrado de Vite + Express para Next.js com SSG. As principais mudanças:
-
-- ✅ Estrutura App Router do Next.js
-- ✅ SSG para páginas de hinos individuais
-- ✅ API Routes para busca dinâmica
-- ✅ Componentes migrados para Next.js
-- ✅ Remoção de dependências do Vite e wouter
-
 ## Licença
 
 MIT
